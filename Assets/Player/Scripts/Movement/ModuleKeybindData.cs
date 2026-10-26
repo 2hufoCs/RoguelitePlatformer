@@ -5,26 +5,36 @@ using UnityEngine;
 [Serializable]
 public class ModuleKeybindData
 {
-    public ModuleNames moduleName;
+    [SerializeField] private ModuleNames moduleName;
+    //public bool isExecuted;
     
-    public KeybindContext keyToPress;
-    public List<KeybindContext> keysToHold;
+    [SerializeField] private KeybindContext keyToPress;
+    [SerializeField] private List<KeybindContext> keysToHold;
+    
+    public ModuleNames ModuleName => moduleName;
+    public KeybindContext KeyToPress => keyToPress;
+    public List<KeybindContext> KeysToHold => keysToHold;
     
 
-    public ModuleKeybindData(ModuleNames moduleName, Keybind keyToPress, List<Keybind> keysToHold)
+    public ModuleKeybindData(ModuleNames moduleName, float contextValue, Keybind keyToPress, List<Keybind> keysToHold)
     {
         this.moduleName = moduleName;
-        this.keyToPress = new KeybindContext(keyToPress, false, false, false);
+        this.keyToPress = new KeybindContext(keyToPress, contextValue, false, false, false);
 
         this.keysToHold = new();
         foreach (Keybind keybind in keysToHold)
-            this.keysToHold.Add(new KeybindContext(keybind, false, false, false));
+            this.keysToHold.Add(new KeybindContext(keybind, contextValue, false, false, false));
     }
 
-    public ModuleKeybindData(ModuleNames moduleName, Keybind keyToPress)
+    public ModuleKeybindData(ModuleNames moduleName, Keybind keyToPress, float contextValue)
     {
         this.moduleName = moduleName;
-        this.keyToPress = new KeybindContext(keyToPress, false, false, false);
+        this.keyToPress = new KeybindContext(keyToPress, contextValue, false, false, false);
+    }
+
+    public ModuleKeybindData(ModuleNames moduleName)
+    {
+        this.moduleName = moduleName;
     }
 }
 
@@ -32,14 +42,16 @@ public class ModuleKeybindData
 public class KeybindContext
 {
     public Keybind keybind;
+    [HideInInspector] public float contextValue;
     
     public bool performed;
     public bool held;
     public bool released;
 
-    public KeybindContext(Keybind keybind, bool performed, bool held, bool released)
+    public KeybindContext(Keybind keybind, float contextValue, bool performed, bool held, bool released)
     {
         this.keybind = keybind;
+        this.contextValue = contextValue;
         this.performed = performed;
         this.held = held;
         this.released = released;
@@ -54,8 +66,13 @@ public enum Keybind
     Jump
 }
 
-public enum ModuleNames
+[Flags] public enum ModuleNames
 {
-    Move, 
-    Jump
+    Idle = 1,
+    MoveAir = 1 << 1,
+    MoveGround = 1 << 2,
+    FrictionAir = 1 << 3,
+    FrictionGround = 1 << 4,
+    
+    Jump = 1 << 5
 }

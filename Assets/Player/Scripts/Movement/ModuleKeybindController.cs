@@ -18,52 +18,60 @@ public class ModuleKeybindController : MonoBehaviour
         {
             if (CheckForModuleKeybind(data))
             {
-                Debug.Log("enqueuing input");
+                //Debug.Log("enqueuing input");
                 InputBufferController.Enqueue(data);
             }
         }
             
+        // After reset, performed and released go back to false if they were true
         ResetKeybindStates();
     }
 
-    public void OnMoveHorizontal(InputAction.CallbackContext ctxt)
-    {
-        UpdateKeybindStates(ctxt, Keybind.Horizontal);
-    }
+    public void OnMoveHorizontal(InputAction.CallbackContext ctxt) => UpdateKeybindStates(ctxt, Keybind.Horizontal);
+    public void OnJump(InputAction.CallbackContext ctxt) =>  UpdateKeybindStates(ctxt, Keybind.Jump);
 
     private void UpdateKeybindStates(InputAction.CallbackContext ctxt, Keybind keybind)
     {
         foreach (ModuleKeybindData data in _keybindData)
         {
+            bool areKeysHeld = true;
+            
             // For key to press
-            if (data.keyToPress.keybind == keybind) 
+            if (data.KeyToPress.keybind == keybind)
             {
-                data.keyToPress.performed = ctxt.performed;
-                data.keyToPress.held = ctxt.performed;
-                data.keyToPress.released = ctxt.canceled;
+                data.KeyToPress.contextValue = ctxt.ReadValue<float>();
+                data.KeyToPress.performed = ctxt.performed;
+                data.KeyToPress.held = ctxt.performed;
+                data.KeyToPress.released = ctxt.canceled;
             }
             
             // For keys to hold
-            foreach (KeybindContext keybindContext in data.keysToHold)
+            foreach (KeybindContext keybindContext in data.KeysToHold)
             {
                 if (keybindContext.keybind == keybind)
                 {
+                    keybindContext.contextValue = ctxt.ReadValue<float>();
                     keybindContext.performed = ctxt.performed;
                     keybindContext.held = ctxt.performed;
                     keybindContext.released = ctxt.canceled;
+                    areKeysHeld &= keybindContext.held;
                 }
             }
+
+            //data.isExecuted = data.KeyToPress.performed && areKeysHeld;
         }
+
+        ModuleFSM.OnKeybindContextUpdated(keybind, ctxt);
     }
 
     private void ResetKeybindStates()
     {
         foreach (ModuleKeybindData data in _keybindData)
         {
-            data.keyToPress.performed = false;
-            data.keyToPress.released = false;
+            data.KeyToPress.performed = false;
+            data.KeyToPress.released = false;
 
-            foreach (KeybindContext keybindContext in data.keysToHold)
+            foreach (KeybindContext keybindContext in data.KeysToHold)
             {
                 keybindContext.performed = false;
                 keybindContext.released = false;
@@ -78,13 +86,14 @@ public class ModuleKeybindController : MonoBehaviour
     /// <param name="data"></param>
     private bool CheckForModuleKeybind(ModuleKeybindData data)
     {
-        bool isKeyPressed = data.keyToPress.performed;
+        bool isKeyPressed = data.KeyToPress.performed;
         bool areKeysHeld = true;
-        foreach (KeybindContext keybind in data.keysToHold)
+        foreach (KeybindContext keybind in data.KeysToHold)
         {
             if (!keybind.held) areKeysHeld = false;
         }
         
+        //data.isExecuted = isKeyPressed && areKeysHeld;
         return isKeyPressed && areKeysHeld;
     }
 

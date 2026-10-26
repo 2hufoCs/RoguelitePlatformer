@@ -1,20 +1,27 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public abstract class Module
 {
     protected ModuleFSM _fsm;
+    public ModuleKeybindData _data;
+    
+    public Action OnExitModule;
+    
+    public ModuleKeybindData Data => _data;
 
-    public Module(ModuleFSM fsm)
+    protected Module(ModuleFSM fsm, ModuleKeybindData data)
     {
         _fsm = fsm;
+        _data = data;
     }
     
     public virtual void OnEnter() {}
     public virtual void OnUpdate() {}
-    public virtual void OnExit() {}
+    public virtual void OnExit() => OnExitModule?.Invoke();
     
-    public virtual void OnKeyPressed(InputAction.CallbackContext context) {}
-    public virtual void OnKeyHeld(InputAction.CallbackContext context) {}
-    public virtual void OnKeyReleased(InputAction.CallbackContext context) {}
+    // public virtual void OnKeyPressed(ModuleKeybindData context) {}
+    // public virtual void OnKeyHeld(ModuleKeybindData context) {}
+    // public virtual void OnKeyReleased(ModuleKeybindData context) {}
 }

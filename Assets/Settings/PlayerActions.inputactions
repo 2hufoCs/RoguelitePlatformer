@@ -53,7 +53,7 @@
                 {
                     "name": "positive",
                     "id": "dfbfafac-0726-4bcf-abb5-cdb0a0c785c7",
-                    "path": "<Keyboard>/upArrow",
+                    "path": "<Keyboard>/rightArrow",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -130,7 +130,7 @@
                 {
                     "name": "",
                     "id": "db784da1-8c40-498c-b27d-47b4e8bcfa00",
-                    "path": "<Keyboard>/w",
+                    "path": "<Keyboard>/z",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
