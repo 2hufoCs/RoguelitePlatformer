@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61118fc8eeff476d94368e4a15a7819d, type: 3}
   m_Name: FrictionAirData
   m_EditorClassIdentifier: Assembly-CSharp::ModulesData.FrictionData
-  deccelForce: 0.3
+  deccelForce: 10

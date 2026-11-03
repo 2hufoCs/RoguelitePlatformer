@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2833b8861b3f466eaf1d0926ad22561b, type: 3}
   m_Name: JumpData
   m_EditorClassIdentifier: Assembly-CSharp::ModulesData.JumpData
-  initialForce: 12
+  initialForce: 10
   heldForce: 1
   maxHeldDuration: 1

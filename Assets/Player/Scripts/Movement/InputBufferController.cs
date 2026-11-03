@@ -7,7 +7,7 @@ public class InputBufferController
     private static List<InputBuffer> _bufferList = new();
     private const float BufferTimer = .1f;
     
-    public static List<ModuleKeybindData> BufferList
+    public static List<ModuleKeybindData> BufferModuleList
     {
         get
         {
@@ -17,8 +17,20 @@ public class InputBufferController
             return data;
         }
     }
+    public static List<InputBuffer> BufferList => _bufferList;
 
-    public static void Enqueue(ModuleKeybindData data) => _bufferList.Add(new InputBuffer(data, BufferTimer));
+    public static void Enqueue(ModuleKeybindData data)
+    {
+        foreach (InputBuffer buffer in _bufferList)
+        {
+            if (buffer.Data == data)
+            {
+                buffer.Timer = BufferTimer;
+                return;
+            }
+        }
+        _bufferList.Add(new InputBuffer(data, data.AddBufferTime ? BufferTimer : .0001f));
+    }
 
     public static ModuleKeybindData Dequeue()
     {

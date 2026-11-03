@@ -207,7 +207,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: aa67abdc5d670774eb068f9f8fa97067, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -350,6 +350,7 @@ GameObject:
   - component: {fileID: 256679900}
   - component: {fileID: 256679903}
   - component: {fileID: 256679901}
+  - component: {fileID: 256679904}
   - component: {fileID: 256679902}
   m_Layer: 0
   m_Name: Player
@@ -392,16 +393,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ModuleKeybindController
   _keybindData:
   - moduleName: 4
+    addBufferTime: 0
     keyToPress:
       keybind: 0
       contextValue: 0
       performed: 0
       held: 0
       released: 0
-    keysToHold: []
+    keysToHold:
+    - keybind: 1
+      contextValue: 0
+      performed: 0
+      held: 0
+      released: 0
   - moduleName: 32
+    addBufferTime: 1
     keyToPress:
-      keybind: 3
+      keybind: 8
       contextValue: 0
       performed: 0
       held: 0
@@ -580,6 +588,43 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   _groundTriggerCheck: {fileID: 35045374}
+--- !u!70 &256679904
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 256679896}
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 6200000, guid: aa67abdc5d670774eb068f9f8fa97067, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Size: {x: 1, y: 2}
+  m_Direction: 0
 --- !u!1 &343060589
 GameObject:
   m_ObjectHideFlags: 0
@@ -608,7 +653,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: aa67abdc5d670774eb068f9f8fa97067, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -807,7 +852,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: aa67abdc5d670774eb068f9f8fa97067, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -1083,7 +1128,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: aa67abdc5d670774eb068f9f8fa97067, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -1326,7 +1371,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: aa67abdc5d670774eb068f9f8fa97067, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -1557,7 +1602,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: aa67abdc5d670774eb068f9f8fa97067, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0

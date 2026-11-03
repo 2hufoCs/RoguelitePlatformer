@@ -10,7 +10,7 @@ namespace Modules
 
         public override void OnEnter()
         {
-            Debug.Log("yipeee, starting jump");
+            //Debug.Log("yipeee, starting jump");
             _fsm.Rb.AddForce(_fsm.JumpData.initialForce * Vector2.up,  ForceMode2D.Impulse);
             _maxHeldTimer = _fsm.JumpData.maxHeldDuration;
         }
@@ -18,7 +18,7 @@ namespace Modules
         public override void OnUpdate()
         {
             _maxHeldTimer -= Time.deltaTime;
-            Debug.Log("jumping");
+            //Debug.Log("jumping");
         }
     }
 }

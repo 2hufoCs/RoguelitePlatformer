@@ -6,12 +6,14 @@ using UnityEngine;
 public class ModuleKeybindData
 {
     [SerializeField] private ModuleNames moduleName;
+    [SerializeField] private bool addBufferTime = true;
     //public bool isExecuted;
     
     [SerializeField] private KeybindContext keyToPress;
     [SerializeField] private List<KeybindContext> keysToHold;
     
     public ModuleNames ModuleName => moduleName;
+    public bool AddBufferTime => addBufferTime;
     public KeybindContext KeyToPress => keyToPress;
     public List<KeybindContext> KeysToHold => keysToHold;
     
@@ -58,12 +60,13 @@ public class KeybindContext
     }
 }
 
-public enum Keybind
+[Flags] public enum Keybind
 {
-    Horizontal, 
-    Up,
-    Down,
-    Jump
+    Nothing = 0,
+    Horizontal = 1, 
+    Up = 1 << 1,
+    Down = 1 << 2,
+    Jump = 1 << 3
 }
 
 [Flags] public enum ModuleNames
