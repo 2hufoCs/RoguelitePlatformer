@@ -6,11 +6,7 @@ using UnityEngine.InputSystem;
 public class ModuleKeybindController : MonoBehaviour
 {
     [SerializeField] private List<ModuleKeybindData> _keybindData;
-
-    // private InputAction.CallbackContext _horizontalCtxt;
-    // private InputAction.CallbackContext _upCtxt;
-    // private InputAction.CallbackContext _downCtxt;
-    // private InputAction.CallbackContext _jumpCtxt;
+    
 
     private void Update()
     {
@@ -34,6 +30,7 @@ public class ModuleKeybindController : MonoBehaviour
     {
         foreach (ModuleKeybindData data in _keybindData)
         {
+            bool wasExecutedPreviously = CheckForModuleKeybind(data);
             bool areKeysHeld = true;
             
             // For key to press
@@ -58,7 +55,11 @@ public class ModuleKeybindController : MonoBehaviour
                 }
             }
 
-            //data.isExecuted = data.KeyToPress.performed && areKeysHeld;
+            bool isExecutedNow = CheckForModuleKeybind(data);
+            if (wasExecutedPreviously && !isExecutedNow)
+            {
+                InputBufferController.Remove(data);
+            }
         }
 
         ModuleFSM.OnKeybindContextUpdated(keybind, ctxt);
@@ -79,34 +80,31 @@ public class ModuleKeybindController : MonoBehaviour
         }
     }
 
-    
+    private ModuleKeybindData LookForModuleKeybind(Keybind keybind)
+    {
+        foreach (ModuleKeybindData data in _keybindData)
+        {
+            if (data.KeysToHold.Count == 0) continue;
+            if (data.KeysToHold[0].keybind == keybind) return data;
+        }
+
+        return null;
+    }
+
+
     /// <summary>
     /// Checks if keyToPress and keysToHold requirements are met.
     /// </summary>
     /// <param name="data"></param>
     private bool CheckForModuleKeybind(ModuleKeybindData data)
     {
-        bool isKeyPressed = data.KeyToPress.performed;
+        bool isKeyPressed = data.KeyToPress.performed || data.KeyToPress.keybind == Keybind.Nothing;
         bool areKeysHeld = true;
         foreach (KeybindContext keybind in data.KeysToHold)
         {
             if (!keybind.held) areKeysHeld = false;
         }
-        
-        //data.isExecuted = isKeyPressed && areKeysHeld;
+
         return isKeyPressed && areKeysHeld;
     }
-
-    // private InputAction.CallbackContext GetInputContext(Keybind keybind)
-    // {
-    //     switch (keybind)
-    //     {
-    //         case Keybind.Horizontal: return _horizontalCtxt;
-    //         case Keybind.Up: return _upCtxt;
-    //         case Keybind.Down: return _downCtxt;
-    //         case Keybind.Jump: return _jumpCtxt;
-    //     }
-    //     Debug.LogError($"keybind {keybind} not registered in ModuleKeybindController: you probably forgot to add another case to the switch for it");
-    //     return new InputAction.CallbackContext();
-    // }
 }

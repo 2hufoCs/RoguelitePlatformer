@@ -69,43 +69,70 @@ public class ModuleFSM : MonoBehaviour
         //if (_activeData != null && _activeData.KeyToPress.held) _activeModule?.OnKeyHeld(_activeData);
         
         string activeModuleName = nameof(_activeModule);
+        TransitionsWithoutInput();
         
         // Look through all inputs in input buffer controller, in order
-        foreach (ModuleKeybindData data in InputBufferController.BufferList)
+        foreach (InputBuffer buffer in InputBufferController.BufferList)
         {
+            ModuleKeybindData data = buffer.Data;
             CheckTransitions(data);
             
             // After all transitions have been checked, if new active module, stop looking through buffer list
+            buffer.Timer -= Time.fixedDeltaTime;
             if (nameof(_activeModule) == activeModuleName)
             {
                 InputBufferController.Remove(data);
                 break;
             }
         }
+        
+        Debug.Log("end of update: " + _rb.linearVelocityX);
     }
 
     void CheckTransitions(ModuleKeybindData data)
     {
-        // Debug.Log("active module is " + _activeModule);
-        // Debug.Log($"module name: {data.ModuleName.ToString()}, can interrupt: {IsInterruptibleActive()}");
-        
         if (data.ModuleName == ModuleNames.MoveGround && IsInterruptibleActive()) // Interruptible to walk
             SwitchModule(new MoveGround(this, data)); 
         if (data.ModuleName == ModuleNames.Jump && PlayerStates.Instance.IsGrounded) // Any to jump
             SwitchModule(new Jump(this, data));
     }
+
+    void TransitionsWithoutInput()
+    {
+        if (IsModuleActive(ModuleNames.FrictionGround) && !PlayerStates.Instance.IsGrounded) // Friction ground to air
+            SwitchModule(new FrictionAir(this));        
+        if (IsModuleActive(ModuleNames.FrictionAir) && PlayerStates.Instance.IsGrounded) // Friction air to ground
+            SwitchModule(new FrictionGround(this));
+        
+        if (IsModuleActive(ModuleNames.Idle) && Mathf.Abs(_rb.linearVelocityX) > .1f) // Idle to friction
+        {
+            if (PlayerStates.Instance.IsGrounded) SwitchModule(new FrictionGround(this)); // Idle to friction ground
+            else SwitchModule(new FrictionAir(this)); // Idle to friction air
+        }
+        
+        if (IsModuleActive(ModuleNames.FrictionGround) && Mathf.Abs(_rb.linearVelocityX) < .1f) // Friction ground to idle
+            SwitchModule(new Idle(this));
+    }
     
     void SwitchModule(Module module)
     {
-        // // Already active module, just update data
-        if (_activeModule != null && _activeModule.GetType() == module.GetType()) return;
+        Debug.Log($"switching module to {module}");
         
-        _activeModule?.OnExit();
+        // Already active module, just update data
+        if (_activeModule != null && _activeModule.GetType() == module.GetType())
+        {
+            Debug.Log("already active module");
+            return;
+        }
+        
+        
+        
+        //_activeModule?.OnExit();
         _activeModule = module;
         
         // Debug.Log("switching to new module: " + module);
 
-        _activeModule.OnExitModule += ExitToDefaultModule;
+        _activeModule.OnExitModule += () => SwitchModule(new Idle(this));
         _activeModule.OnEnter();
     }
 
@@ -115,17 +142,18 @@ public class ModuleFSM : MonoBehaviour
     
     bool IsInterruptibleActive() => _interruptibleModules.HasFlag(_activeModule.Data.ModuleName);
 
-    void ExitToDefaultModule()
-    {
-        if (Mathf.Abs(_rb.linearVelocityX) < .01f)
-        {
-            _activeModule = new Idle(this);
-            return;
-        }
-
-        ModuleNames moduleToSwitch = (PlayerStates.Instance.IsGrounded) ? ModuleNames.FrictionGround : ModuleNames.FrictionAir;
-        _activeModule = (PlayerStates.Instance.IsGrounded) ? new FrictionGround(this) : new FrictionAir(this);
-    }
+    // void ExitToDefaultModule()
+    // {
+    //     Debug.Log("exited module, vel: " + _rb.linearVelocityX);
+    //     if (Mathf.Abs(_rb.linearVelocityX) < .1f)
+    //     {
+    //         SwitchModule(new Idle(this));
+    //         return;
+    //     }
+    //
+    //     if (PlayerStates.Instance.IsGrounded) SwitchModule(new FrictionGround(this));
+    //     else SwitchModule(new FrictionAir(this));
+    // }
 
     void ExecuteKeyEvents(Keybind keybind, InputAction.CallbackContext ctxt)
     {
@@ -137,6 +165,20 @@ public class ModuleFSM : MonoBehaviour
         if (data.KeyToPress.keybind == keybind)
         {
             if (data.KeyToPress.released) _activeModule.OnExit();
+        }
+        
+        // Keys to hold
+        if (data.KeyToPress.keybind == Keybind.Nothing)
+        {
+            foreach (KeybindContext keyToHold in data.KeysToHold)
+            {
+                if (keyToHold.keybind == keybind && keyToHold.released)
+                {
+                    Debug.Log("just canceled horizontal????");
+                    _activeModule.OnExit();
+                    break;
+                }
+            }
         }
     }
 }
