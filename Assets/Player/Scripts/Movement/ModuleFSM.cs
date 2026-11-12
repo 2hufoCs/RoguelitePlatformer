@@ -63,8 +63,11 @@ public class ModuleFSM : MonoBehaviour
     }
     
     // Update is called once per frame
-    void FixedUpdate()
+    void Update()
     {
+        Debug.Log("start of update: " + _rb.linearVelocityX);
+
+        
         _activeModule?.OnUpdate();
         //if (_activeData != null && _activeData.KeyToPress.held) _activeModule?.OnKeyHeld(_activeData);
         
@@ -78,7 +81,7 @@ public class ModuleFSM : MonoBehaviour
             CheckTransitions(data);
             
             // After all transitions have been checked, if new active module, stop looking through buffer list
-            buffer.Timer -= Time.fixedDeltaTime;
+            buffer.Timer -= Time.deltaTime;
             if (nameof(_activeModule) == activeModuleName)
             {
                 InputBufferController.Remove(data);
@@ -87,6 +90,11 @@ public class ModuleFSM : MonoBehaviour
         }
         
         Debug.Log("end of update: " + _rb.linearVelocityX);
+    }
+
+    private void LateUpdate()
+    {
+        Debug.Log("in late update: " + _rb.linearVelocityX);
     }
 
     void CheckTransitions(ModuleKeybindData data)
@@ -104,19 +112,19 @@ public class ModuleFSM : MonoBehaviour
         if (IsModuleActive(ModuleNames.FrictionAir) && PlayerStates.Instance.IsGrounded) // Friction air to ground
             SwitchModule(new FrictionGround(this));
         
-        if (IsModuleActive(ModuleNames.Idle) && Mathf.Abs(_rb.linearVelocityX) > .1f) // Idle to friction
+        if (IsModuleActive(ModuleNames.Idle) && Mathf.Abs(_rb.linearVelocityX) > .01f) // Idle to friction
         {
             if (PlayerStates.Instance.IsGrounded) SwitchModule(new FrictionGround(this)); // Idle to friction ground
             else SwitchModule(new FrictionAir(this)); // Idle to friction air
         }
         
-        if (IsModuleActive(ModuleNames.FrictionGround) && Mathf.Abs(_rb.linearVelocityX) < .1f) // Friction ground to idle
+        if (IsModuleActive(ModuleNames.FrictionGround) && Mathf.Abs(_rb.linearVelocityX) < .01f) // Friction ground to idle
             SwitchModule(new Idle(this));
     }
     
     void SwitchModule(Module module)
     {
-        Debug.Log($"switching module to {module}");
+        Debug.Log($"switching module to {module}, vel is {_rb.linearVelocityX}");
         
         // Already active module, just update data
         if (_activeModule != null && _activeModule.GetType() == module.GetType())

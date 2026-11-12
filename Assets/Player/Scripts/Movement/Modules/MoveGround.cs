@@ -13,6 +13,7 @@ namespace Modules
             float velDiff = targetSpeed - _fsm.Rb.linearVelocityX;
             float force = Mathf.Pow(Mathf.Abs(velDiff), _fsm.MoveGroundData.accel) * Mathf.Sign(velDiff);
             _fsm.Rb.AddForceX(force * Time.fixedDeltaTime);
+            Debug.Log("hopefully this isn't called during friction stuff");
         }
     }
 }

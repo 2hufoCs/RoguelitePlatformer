@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f44bebd65f187446b8d578121c7e465, type: 3}
+  m_Name: GroundAttack2
+  m_EditorClassIdentifier: Assembly-CSharp::GameplayAction
+  animatorOverrideController: {fileID: 22100000, guid: 876b3a249a266aa429334eaa69e299c5, type: 2}
+  animationClip: {fileID: 7400000, guid: d9c0b6f9907a12a49980e5c0eba838f4, type: 2}
+  Damage: 7
+  Duration: 0.67
+  Force: {x: 10, y: 8}
