@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameplayAction
   animatorOverrideController: {fileID: 22100000, guid: 699bd8850ea50204cbacf6db2afd3aa0, type: 2}
   animationClip: {fileID: 7400000, guid: 55a087051939b724c8253ef0a08bbef1, type: 2}
-  Damage: 5
-  Duration: 0.5
-  Force: {x: 6, y: 4}
+  AnimDuration: 0.5
+  HitDamage: 5
+  HitForce: {x: 1, y: 6}
+  HitStunDuration: 0.7
+  BlockForce: {x: 0, y: 0}
+  BlockStunDuration: 0.4

@@ -5,7 +5,14 @@ public class GameplayAction : ScriptableObject
 {
     public AnimatorOverrideController animatorOverrideController;
     public AnimationClip animationClip;
-    public int Damage;
-    public float Duration;
-    public Vector2 Force;
+    public float AnimDuration;
+    
+    [Header("Attack")]
+    public int HitDamage;
+    public Vector2 HitForce;
+    public float HitStunDuration;
+
+    [Header("Block")] 
+    public Vector2 BlockForce;
+    public float BlockStunDuration;
 }

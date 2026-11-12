@@ -82,6 +82,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc96d6935d0ebd74e8d4c88edfe34676, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
+  _maxHealth: 15
   _renderer: {fileID: 8672198793171981935}
 --- !u!1 &5656032815807425188
 GameObject:
@@ -136,8 +137,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InputController
   Move: {x: 0, y: 0}
-  IsJumping: 0
+  IsJumping:
+    _endTime: 0
   IsAttacking:
+    _endTime: 0
+  IsBlocking:
     _endTime: 0
 --- !u!114 &3993322218346296415
 MonoBehaviour:
@@ -159,6 +163,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   _hurtBox: {fileID: 5914052199086168339}
+  _comboActions:
+  - {fileID: 11400000, guid: 0dda68b56b7f9c642af6281484f1f51f, type: 2}
+  - {fileID: 11400000, guid: a175588049353364f93df791dfa90539, type: 2}
 --- !u!114 &7110633846695844716
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -236,6 +243,22 @@ MonoBehaviour:
         m_CallState: 2
     m_ActionId: 4959717c-2be2-4746-954d-e4f24b0c3d98
     m_ActionName: 'Player/Attack[/Keyboard/x]'
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2600143748651596954}
+        m_TargetAssemblyTypeName: InputController, Assembly-CSharp
+        m_MethodName: OnBlock
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: f265b534-8c2a-4ba8-80b6-411103dc9481
+    m_ActionName: 'Player/Block[/Keyboard/c]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: Keyboard
   m_DefaultActionMap: Player

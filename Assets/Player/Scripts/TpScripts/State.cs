@@ -20,7 +20,7 @@ public abstract class State {
         PlayerController = host.GetComponent<PlayerController>();
         InputController = host.GetComponent<InputController>();
         Animator = host.GetComponent<Animator>();
-        Duration = PlayerController.NextAction.Duration;
+        Duration = PlayerController.NextAction.AnimDuration;
     }
 
     public virtual void OnEnter() {

@@ -24,6 +24,8 @@ public class PlayerController : MonoBehaviour {
     private readonly List<Vector2> _points = new();
 
     public Action OnDeath;
+    public Action<GameplayAction, PlayerController> OnHit;
+    public Action<GameplayAction, PlayerController> OnAttackBlocked;
     
     public Rigidbody2D Rigidbody2D => _rigidbody2D;
     public SpriteRenderer SpriteRenderer => _spriteRenderer;
@@ -36,6 +38,7 @@ public class PlayerController : MonoBehaviour {
             return hit.collider != null;
         }
     }
+    public bool IsBlocking => _currentState is BlockState;
 
     public List<GameplayAction> ComboActions => _comboActions;
 
@@ -64,18 +67,23 @@ public class PlayerController : MonoBehaviour {
     void OnEnable()
     {
         OnDeath += Die;
+        OnHit += (action, enemy) => SwitchState(new HitStunState(gameObject, action, enemy));
+        OnAttackBlocked += (action, enemy) => SwitchState(new BlockStunState(gameObject, action, enemy));
     }
 
     void OnDisable()
     {
         OnDeath -= Die;
+        OnHit -= (action, enemy) => SwitchState(new HitStunState(gameObject, action, enemy));
+        OnAttackBlocked -= (action, enemy) => SwitchState(new BlockStunState(gameObject, action, enemy));
     }
 
     private void Update() {
         _currentState.OnUpdate();
+
+        bool interruptible = _currentState is MoveState or IdleState;
         
-        // Transitions
-        
+        // Jump, rise, fall and land
         if (_currentState is LandingState && _currentState.IsFinished)
             SwitchState(new IdleState(gameObject, 1));
         if (_currentState is JumpFall && IsGrounded)
@@ -84,17 +92,35 @@ public class PlayerController : MonoBehaviour {
             SwitchState(new JumpFall(gameObject, .1f)); 
         if (_currentState is JumpState && _currentState.IsFinished)
             SwitchState(new JumpRise(gameObject, .1f));
-        if ((_currentState is MoveState || _currentState is IdleState) && _inputController.IsJumping && IsGrounded)
+        if (interruptible && _inputController.IsJumping.Value && IsGrounded)
             SwitchState(new JumpState(gameObject, .2f));
         
+        // Move
         if (_currentState is IdleState && _inputController.Move.x != 0)
             SwitchState(new MoveState(gameObject, 1));
         if (_currentState is MoveState && Mathf.Abs(_inputController.Move.x) < .01f)
             SwitchState(new IdleState(gameObject, 1));
 
-        if ((_currentState is MoveState || _currentState is IdleState) && _inputController.IsAttacking.Value) 
-            SwitchState(new AttackState(gameObject));
+        // Attack
+        if (interruptible)
+        {
+            if (_inputController.IsAttacking.Value)
+                SwitchState(new AttackState(gameObject));
+            else
+                _nextAction = _comboActions[0]; // Reset combo
+        } 
+            
         if (_currentState is AttackState { IsFinished: true })
+            SwitchState(new IdleState(gameObject, 1));
+        
+        // Block
+        if (interruptible &&  _inputController.IsBlocking.Value)
+            SwitchState(new BlockState(gameObject, 1));
+        if (_currentState is BlockState { IsFinished: true })
+            SwitchState(new IdleState(gameObject, 1));
+        
+        // Stuns
+        if (_currentState is HitStunState { IsFinished: true } or BlockStunState { IsFinished: true })
             SwitchState(new IdleState(gameObject, 1));
     }
     
